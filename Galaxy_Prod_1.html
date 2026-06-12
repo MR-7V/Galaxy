@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohith Reddy</title>
+<meta name="description" content="Mohith Reddy — Full-Stack AI Engineer. A living spiral galaxy of 265,000+ stars, rendered in real time with WebGL.">
+<link rel="canonical" href="https://mohithreddy.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohithreddy.com/">
+<meta property="og:title" content="Mohith Reddy — Full-Stack AI Engineer">
+<meta property="og:description" content="A living spiral galaxy of 265,000+ stars, rendered in real time with WebGL.">
+<meta property="og:image" content="https://mohithreddy.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mohith Reddy — Full-Stack AI Engineer">
+<meta name="twitter:description" content="A living spiral galaxy of 265,000+ stars, rendered in real time with WebGL.">
+<meta name="twitter:image" content="https://mohithreddy.com/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='50' dominant-baseline='central' text-anchor='middle' font-size='86' fill='%23dce6f8'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@200&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    overflow: hidden;
+    background: #000;
+    height: 100%;
+    cursor: none;
+  }
+  canvas { display: block; }
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center,
+      rgba(0,0,0,0) 52%,
+      rgba(0,0,0,0.4) 80%,
+      rgba(0,0,0,0.85) 100%);
+  }
+  .grain {
+    position: fixed; inset: -100%; pointer-events: none; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 8s steps(10) infinite;
+  }
+  @keyframes grain {
+    0%,100% { transform: translate(0,0); } 10% { transform: translate(-5%,-10%); }
+    20% { transform: translate(-15%,5%); } 30% { transform: translate(7%,-25%); }
+    40% { transform: translate(-5%,25%); } 50% { transform: translate(-15%,10%); }
+    60% { transform: translate(15%,0%); } 70% { transform: translate(0%,15%); }
+    80% { transform: translate(3%,35%); } 90% { transform: translate(-10%,10%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+
+  .name {
+    position: fixed;
+    top: 7vh; left: 0; right: 0;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    font-family: 'Raleway', 'Helvetica Neue', sans-serif;
+    font-weight: 200;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    --ls: 0.45em;
+    letter-spacing: var(--ls);
+    text-indent: var(--ls); /* compensates tracking so it's optically centered */
+    text-transform: uppercase;
+    color: rgba(235, 240, 250, 0.92);
+    text-shadow: 0 0 24px rgba(140, 170, 230, 0.35);
+    opacity: 0;
+    animation: nameIn 2.2s ease-out 3.3s forwards;
+  }
+  .name::after {
+    content: '';
+    display: block;
+    width: 56px; height: 1px;
+    margin: 1.1rem auto 0;
+    background: linear-gradient(90deg, transparent, rgba(200, 215, 240, 0.55), transparent);
+  }
+  @keyframes nameIn {
+    from { opacity: 0; letter-spacing: calc(var(--ls) + 0.25em); transform: translateY(-8px); }
+    to   { opacity: 1; letter-spacing: var(--ls); transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .name { animation: none; opacity: 1; } }
+
+  .role {
+    display: block;
+    margin-top: 0.9rem;
+    font-weight: 200;
+    font-size: clamp(0.62rem, 1.3vw, 0.78rem);
+    letter-spacing: 0.38em;
+    text-indent: 0.38em;
+    text-transform: uppercase;
+    color: rgba(190, 205, 230, 0.66);
+    text-shadow: none;
+    opacity: 0;
+    animation: roleIn 2s ease-out 4.2s forwards;
+  }
+  @keyframes roleIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .role { animation: none; opacity: 1; } }
+
+  .links {
+    position: fixed;
+    bottom: 26px; left: 0; right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    z-index: 20;
+    opacity: 0;
+    animation: roleIn 2s ease-out 5.2s forwards;
+  }
+  @media (prefers-reduced-motion: reduce) { .links { animation: none; opacity: 1; } }
+  .links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    color: rgba(190, 205, 230, 0.55);
+    cursor: none;
+    transition: color 0.3s, filter 0.3s, transform 0.3s;
+  }
+  .links a:hover {
+    color: rgba(240, 246, 255, 0.95);
+    filter: drop-shadow(0 0 8px rgba(140, 170, 230, 0.6));
+    transform: translateY(-2px);
+  }
+  .links svg { width: 15px; height: 15px; }
+
+  .info {
+    position: fixed;
+    top: 24px; right: 24px;
+    z-index: 20;
+  }
+  .info-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(200, 215, 240, 0.35);
+    background: rgba(10, 14, 28, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: rgba(220, 230, 248, 0.85);
+    font-family: 'Raleway', 'Helvetica Neue', sans-serif;
+    font-weight: 200;
+    font-size: 0.95rem;
+    font-style: italic;
+    line-height: 1;
+    cursor: none;
+    opacity: 0;
+    animation: roleIn 2s ease-out 4.8s forwards;
+    transition: border-color 0.3s, box-shadow 0.3s, color 0.3s;
+  }
+  .info-btn:hover, .info.open .info-btn {
+    border-color: rgba(200, 215, 240, 0.8);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(140, 170, 230, 0.35);
+  }
+  @media (prefers-reduced-motion: reduce) { .info-btn { animation: none; opacity: 1; } }
+  .info-panel {
+    position: absolute;
+    top: 46px; right: 0;
+    width: min(300px, 82vw);
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(200, 215, 240, 0.18);
+    background: rgba(8, 11, 24, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(215, 225, 245, 0.85);
+    font-family: 'Raleway', 'Helvetica Neue', sans-serif;
+    font-weight: 300;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .info:hover .info-panel, .info.open .info-panel {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .info-panel strong {
+    font-weight: 400;
+    color: rgba(240, 245, 255, 0.95);
+  }
+  .cursor {
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    will-change: transform;
+  }
+  .cursor.show { opacity: 1; }
+  .cursor-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: rgba(238, 244, 255, 0.95);
+    box-shadow: 0 0 10px rgba(165, 195, 245, 0.9), 0 0 24px rgba(120, 160, 230, 0.45);
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+  .cursor.hover .cursor-dot {
+    transform: translate(-50%, -50%) scale(2.6);
+    background: rgba(238, 244, 255, 0.08);
+    border-color: rgba(220, 232, 250, 0.75);
+  }
+  .cursor.down .cursor-dot { transform: translate(-50%, -50%) scale(0.55); }
+  .cursor.hover.down .cursor-dot { transform: translate(-50%, -50%) scale(2.1); }
+  @media (pointer: coarse) { .cursor { display: none; } }
+
+  body.skip .name, body.skip .role, body.skip .info-btn, body.skip .links {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  @media (max-width: 480px) {
+    .name { --ls: 0.3em; font-size: 1.3rem; top: 8.5vh; }
+    .info { top: 18px; right: 18px; }
+  }
+</style>
+</head>
+<body>
+<h1 class="name">Mohith Reddy<span class="role">Full-Stack AI Engineer</span></h1>
+<div class="info" id="info">
+  <button class="info-btn" aria-label="About this galaxy" aria-expanded="false">i</button>
+  <div class="info-panel" role="tooltip">
+    <strong><span id="objTotal">265,500</span>+</strong> objects in live rotation — <span id="objBreak">260,000 galaxy stars, 5,500 distant stars and 24 drifting nebulae</span> — rendered in real time with WebGL. A shooting star crosses the sky roughly every 10 seconds. Tap anywhere to launch one of your own.
+  </div>
+</div>
+<div class="cursor" id="cursor"><div class="cursor-dot"></div></div>
+<script>
+  (() => {
+    const info = document.getElementById('info');
+    const btn = info.querySelector('.info-btn');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = info.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+    document.addEventListener('click', () => {
+      info.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+
+    // glowing cursor dot (fine pointers only)
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const cursor = document.getElementById('cursor');
+    let tx = innerWidth / 2, ty = innerHeight / 2, cx = tx, cy = ty;
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX; ty = e.clientY;
+      cursor.classList.add('show');
+      cursor.classList.toggle('hover', !!e.target.closest('a, button'));
+    });
+    window.addEventListener('pointerdown', () => cursor.classList.add('down'));
+    window.addEventListener('pointerup', () => cursor.classList.remove('down'));
+    document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('show'));
+    window.addEventListener('blur', () => cursor.classList.remove('show'));
+    (function follow() {
+      requestAnimationFrame(follow);
+      cx += (tx - cx) * 0.3;
+      cy += (ty - cy) * 0.3;
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    })();
+  })();
+</script>
+<div class="links">
+  <a href="https://www.linkedin.com/in/mohithreddy7/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+  </a>
+  <a href="https://github.com/MR-7V" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.66.41.36.78 1.06.78 2.14 0 1.54-.02 2.78-.02 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+  </a>
+  <a href="mailto:mohithreddy.venkata@gmail.com" aria-label="Email" title="Email">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m2.5 7 9.5 6.5L21.5 7"/></svg>
+  </a>
+</div>
+<div class="vignette"></div>
+<div class="grain"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  // ============================================================ renderer
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000003, 1);
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x000003, 0.008);
+
+  // low, tilted vantage like the reference photograph (~25° above the disc)
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
+  camera.position.set(0, 8.5, 19);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // ============================================================ intro timeline
+  const INTRO_END = 4.2;
+  const seg = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10); // quintic: zero accel at both ends
+  const backOut = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+  let skipOffset = 0, lastT = 0;
+  const introActive = () => !reducedMotion && (lastT + skipOffset) < INTRO_END;
+  function skipIntro() {
+    skipOffset = INTRO_END - lastT;
+    document.body.classList.add('skip');
+  }
+
+  // ============================================================ palette
+  // Natural Milky Way tones: warm golden-cream nucleus fading quickly
+  // into silvery blue-white arms and a faint steel-blue rim.
+  const STOPS = [
+    { t: 0.00, c: new THREE.Color('#fff6df') }, // creamy white-hot nucleus
+    { t: 0.08, c: new THREE.Color('#ffe3b0') }, // golden bulge
+    { t: 0.18, c: new THREE.Color('#f3d9b8') }, // old-star amber haze
+    { t: 0.30, c: new THREE.Color('#cfd8e8') }, // transition to disc
+    { t: 0.50, c: new THREE.Color('#aac4e8') }, // silvery blue arms
+    { t: 0.72, c: new THREE.Color('#8fb2e3') }, // steel blue
+    { t: 1.00, c: new THREE.Color('#6d93c9') }, // faint blue rim
+  ];
+  const DUST = new THREE.Color('#0d0f1c'); // near-black dust lanes
+
+  function paletteAt(t, out) {
+    for (let i = 0; i < STOPS.length - 1; i++) {
+      const a = STOPS[i], b = STOPS[i + 1];
+      if (t >= a.t && t <= b.t) {
+        out.copy(a.c).lerp(b.c, (t - a.t) / (b.t - a.t));
+        return out;
+      }
+    }
+    return out.copy(STOPS[STOPS.length - 1].c);
+  }
+
+  // ============================================================ galaxy stars
+  const P = {
+    count: isMobile ? 100000 : 260000, // lighter load on phones
+    arms: 2,              // two dominant arms like the photo
+    radius: 12,
+    spin: 1.05,           // looser, more open winding
+    randomness: 0.52,     // fluffier, cloudier arms
+    randomnessPower: 2.6,
+  };
+
+  const positions = new Float32Array(P.count * 3);
+  const colors    = new Float32Array(P.count * 3);
+  const scales    = new Float32Array(P.count);
+  const seeds     = new Float32Array(P.count);
+  const c = new THREE.Color();
+
+  for (let i = 0; i < P.count; i++) {
+    const i3 = i * 3;
+    const r = Math.pow(Math.random(), 1.5) * P.radius;
+    const t = r / P.radius;
+
+    // two main arms plus a faint pair of secondary arms offset between them
+    const useSecondary = Math.random() < 0.28;
+    const armCount = P.arms;
+    const armOffset = useSecondary ? Math.PI / 2 : 0;
+    const branch = (i % armCount) / armCount * Math.PI * 2 + armOffset;
+    const spinAngle = r * P.spin;
+
+    const randAmp = P.randomness * (1.0 - 0.3 * t) * (useSecondary ? 1.3 : 1.0);
+    const sgn = () => (Math.random() < 0.5 ? 1 : -1);
+    const rx = Math.pow(Math.random(), P.randomnessPower) * sgn() * randAmp * r;
+    const ry = Math.pow(Math.random(), P.randomnessPower) * sgn() * randAmp * r * 0.32;
+    const rz = Math.pow(Math.random(), P.randomnessPower) * sgn() * randAmp * r;
+
+    const bulge = Math.exp(-r * 0.55) * 1.9;
+    positions[i3]     = Math.cos(branch + spinAngle) * r + rx;
+    positions[i3 + 1] = ry * (0.32 + bulge);
+    positions[i3 + 2] = Math.sin(branch + spinAngle) * r + rz;
+
+    paletteAt(t, c);
+
+    // dark dust lanes hugging the inner edge of the arms
+    if (t > 0.15 && t < 0.8 && Math.random() < 0.15) c.lerp(DUST, 0.9);
+
+    // secondary-arm stars are dimmer — keeps the two main arms dominant
+    if (useSecondary) c.multiplyScalar(0.65);
+
+    // bright white-blue giants peppered through the arms (the "sparkle"
+    // knots visible in the photo)
+    if (Math.random() < 0.016 && t > 0.2) {
+      c.setRGB(0.92, 0.96, 1.0);
+      scales[i] = rand(2.6, 4.8);
+    } else if (Math.random() < 0.008 && t < 0.2) {
+      c.setRGB(1.0, 0.95, 0.85);
+      scales[i] = rand(2.0, 3.5);
+    } else {
+      scales[i] = rand(0.5, 1.5);
+    }
+
+    colors[i3] = c.r; colors[i3 + 1] = c.g; colors[i3 + 2] = c.b;
+    seeds[i] = Math.random() * 100;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('aScale',   new THREE.BufferAttribute(scales, 1));
+  geo.setAttribute('aSeed',    new THREE.BufferAttribute(seeds, 1));
+
+  const galaxyMat = new THREE.ShaderMaterial({
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexColors: true,
+    transparent: true,
+    uniforms: {
+      uTime: { value: 0 },
+      uSize: { value: 30.0 * renderer.getPixelRatio() },
+      uReveal: { value: 0 },
+    },
+    vertexShader: `
+      uniform float uTime;
+      uniform float uSize;
+      uniform float uReveal;
+      attribute float aScale;
+      attribute float aSeed;
+      varying vec3 vColor;
+      varying float vTwinkle;
+      varying float vSeed;
+
+      void main() {
+        vec3 p = position;
+
+        // differential rotation
+        float r = length(p.xz);
+        float angle = uTime * 0.05 / (0.3 + r * 0.22);
+        float s = sin(angle), co = cos(angle);
+        p.xz = mat2(co, -s, s, co) * p.xz;
+
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * aScale * (1.0 / -mv.z);
+
+        // ignition reveal — stars catch fire radially outward from the core,
+        // glowing warm and extra-bright for a moment as the front passes them
+        float front = uReveal * 22.0;
+        float jit = fract(aSeed * 0.317) * 1.6;
+        float dr = front - (r + jit);
+        float vis = smoothstep(0.0, 2.8, dr);
+        float flash = exp(-max(dr, 0.0) * 0.45) * vis;
+        vColor = mix(color, vec3(1.0, 0.93, 0.78), flash * 0.5) * (1.0 + 2.2 * flash);
+        vTwinkle = (0.78 + 0.22 * sin(uTime * (0.6 + fract(aSeed) * 1.8) + aSeed)) * vis;
+        vSeed = aSeed;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vTwinkle;
+      varying float vSeed;
+
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv);
+
+        float core = exp(-d * d * 26.0);
+        float halo = exp(-d * d * 6.5) * 0.38;
+
+        // subtle diffraction spikes only on the rare big stars
+        float spikes = 0.0;
+        if (fract(vSeed * 0.173) > 0.95) {
+          float cross = max(
+            exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 8.0),
+            exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 8.0)
+          );
+          spikes = cross * 0.45;
+        }
+
+        float a = (core + halo + spikes) * vTwinkle;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(vColor * (core * 1.6 + halo + spikes), a);
+      }
+    `,
+  });
+
+  const galaxy = new THREE.Points(geo, galaxyMat);
+  scene.add(galaxy);
+
+  // ============================================================ cloud texture
+  function makeCloudTexture() {
+    const size = 256;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const ctx = cv.getContext('2d');
+    for (let i = 0; i < 26; i++) {
+      const x = rand(size * 0.2, size * 0.8);
+      const y = rand(size * 0.2, size * 0.8);
+      const rr = rand(size * 0.08, size * 0.3);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, 'rgba(255,255,255,0.10)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+    }
+    const mask = ctx.createRadialGradient(size/2, size/2, size*0.15, size/2, size/2, size*0.5);
+    mask.addColorStop(0, 'rgba(0,0,0,0)');
+    mask.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
+    return new THREE.CanvasTexture(cv);
+  }
+  const cloudTex = makeCloudTexture();
+
+  // ============================================================ nebula haze
+  // Natural tones only: silvery blue arm haze + a few warm wisps near the core.
+  const nebulae = new THREE.Group();
+  const armHazeTints = ['#a9c4ec', '#bcd2f2', '#93b3e4', '#cfdcf4'];
+  for (let i = 0; i < 24; i++) {
+    const nearCore = Math.random() < 0.22;
+    const mat = new THREE.SpriteMaterial({
+      map: cloudTex,
+      color: new THREE.Color(nearCore ? (Math.random() < 0.5 ? '#f5dcae' : '#e8caa0')
+                                       : armHazeTints[i % armHazeTints.length]),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      opacity: nearCore ? rand(0.14, 0.22) : rand(0.12, 0.26),
+      rotation: rand(0, Math.PI * 2),
+    });
+    const spr = new THREE.Sprite(mat);
+
+    const r = nearCore ? rand(0.8, 3.2) : rand(2.5, P.radius * 0.85);
+    const branch = (Math.floor(rand(0, 2)) / 2) * Math.PI * 2;
+    const a = branch + r * P.spin + rand(-0.3, 0.3);
+    spr.position.set(Math.cos(a) * r, rand(-0.3, 0.3), Math.sin(a) * r);
+    const sc = rand(2.4, 6.0) * (0.6 + r / P.radius);
+    spr.scale.set(sc, sc, 1);
+    spr.userData = { baseOpacity: mat.opacity, phase: rand(0, Math.PI * 2), rotSpeed: rand(-0.015, 0.015) };
+    nebulae.add(spr);
+  }
+  galaxy.add(nebulae);
+
+  // ============================================================ glowing core
+  function makeCoreTexture() {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 512;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 256);
+    g.addColorStop(0.00, 'rgba(255,250,232,1)');
+    g.addColorStop(0.07, 'rgba(255,238,200,0.95)');
+    g.addColorStop(0.20, 'rgba(250,210,160,0.5)');
+    g.addColorStop(0.42, 'rgba(220,190,160,0.14)');
+    g.addColorStop(0.75, 'rgba(150,160,200,0.04)');
+    g.addColorStop(1.00, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    return new THREE.CanvasTexture(cv);
+  }
+
+  const coreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeCoreTexture(), blending: THREE.AdditiveBlending,
+    depthWrite: false, transparent: true,
+  }));
+  coreSprite.scale.set(7.5, 7.5, 1);
+  scene.add(coreSprite);
+
+  const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: cloudTex, color: new THREE.Color('#f0d8ac'),
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    transparent: true, opacity: 0.2,
+  }));
+  haloSprite.scale.set(5.5, 5.5, 1);
+  scene.add(haloSprite);
+
+  // ============================================================ background
+  const bgCount = 5500;
+  const bgPos = new Float32Array(bgCount * 3);
+  const bgCol = new Float32Array(bgCount * 3);
+  for (let i = 0; i < bgCount; i++) {
+    const i3 = i * 3;
+    const u = Math.random() * 2 - 1;
+    const th = Math.random() * Math.PI * 2;
+    const rr = 140 + Math.random() * 220;
+    const sq = Math.sqrt(1 - u * u);
+    bgPos[i3] = sq * Math.cos(th) * rr;
+    bgPos[i3 + 1] = u * rr;
+    bgPos[i3 + 2] = sq * Math.sin(th) * rr;
+    const tint = Math.random();
+    if (tint < 0.72)      c.setRGB(0.88, 0.92, 1.0);
+    else if (tint < 0.9)  c.setRGB(1.0, 0.9, 0.78);
+    else                  c.setRGB(0.74, 0.86, 1.0);
+    const b = rand(0.25, 0.85);
+    bgCol[i3] = c.r * b; bgCol[i3 + 1] = c.g * b; bgCol[i3 + 2] = c.b * b;
+  }
+  const bgGeo = new THREE.BufferGeometry();
+  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+  bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
+  const bgStars = new THREE.Points(bgGeo, new THREE.PointsMaterial({
+    size: 1.1, sizeAttenuation: true, vertexColors: true,
+    transparent: true, opacity: 0.9, depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }));
+  scene.add(bgStars);
+
+  // keep the info panel numbers honest (mobile uses a lighter star count)
+  const objTotal = document.getElementById('objTotal');
+  const objBreak = document.getElementById('objBreak');
+  if (objTotal && objBreak) {
+    const total = P.count + bgCount + 24;
+    objTotal.textContent = (Math.floor(total / 100) * 100).toLocaleString('en-US');
+    objBreak.textContent = P.count.toLocaleString('en-US') + ' galaxy stars, '
+      + bgCount.toLocaleString('en-US') + ' distant stars and 24 drifting nebulae';
+  }
+
+  // ============================================================ shooting stars
+  const meteors = [];
+
+  function makeMeteorGlowTexture() {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0.00, 'rgba(255,255,255,1)');
+    g.addColorStop(0.18, 'rgba(255,248,235,0.85)');
+    g.addColorStop(0.45, 'rgba(170,200,255,0.28)');
+    g.addColorStop(1.00, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(cv);
+  }
+  const meteorGlowTex = makeMeteorGlowTexture();
+
+  const METEOR_VERT = `
+    uniform float uSize;
+    attribute float aScale;
+    varying vec3 vColor;
+    void main() {
+      vColor = color;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * aScale * (1.0 / -mv.z);
+    }
+  `;
+  const METEOR_FRAG = `
+    uniform float uOpacity;
+    varying vec3 vColor;
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      float d = length(uv);
+      float a = exp(-d * d * 12.0) * uOpacity;
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(vColor, a);
+    }
+  `;
+
+  function spawnMeteor(ndc) {
+    // spawn inside the camera's current view so every meteor is actually seen;
+    // if ndc (normalized click coords) is given, spawn exactly there
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    const right = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+    const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
+
+    const dist = rand(30, 48);
+    let start;
+    if (ndc) {
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
+      start = camera.position.clone()
+        .addScaledVector(fwd, dist)
+        .addScaledVector(right, ndc.x * halfH * camera.aspect)
+        .addScaledVector(up, ndc.y * halfH);
+    } else {
+      start = camera.position.clone()
+        .addScaledVector(fwd, dist)
+        .addScaledVector(right, rand(-0.55, 0.55) * dist)
+        .addScaledVector(up, rand(0.18, 0.5) * dist);
+    }
+
+    // sweep diagonally down across the sky
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const dir = new THREE.Vector3()
+      .addScaledVector(right, side * rand(0.55, 1.0))
+      .addScaledVector(up, -rand(0.35, 0.75))
+      .addScaledVector(fwd, rand(-0.12, 0.12))
+      .normalize();
+
+    // mostly icy blue-white, occasionally a warm golden fireball
+    const warm = Math.random() < 0.25;
+    const headC = new THREE.Color(warm ? '#fff3d8' : '#f2f8ff');
+    const tailC = new THREE.Color(warm ? '#ffaf6e' : '#7da6ff');
+
+    const len = 90;
+    const tailLen = rand(7.5, 11.5);
+    const pts  = new Float32Array(len * 3);
+    const cols = new Float32Array(len * 3);
+    const scl  = new Float32Array(len);
+    const cc = new THREE.Color();
+    for (let i = 0; i < len; i++) {
+      const f = i / (len - 1);
+      pts[i * 3]     = -dir.x * f * tailLen;
+      pts[i * 3 + 1] = -dir.y * f * tailLen;
+      pts[i * 3 + 2] = -dir.z * f * tailLen;
+      const fade = Math.pow(1 - f, 1.5);
+      cc.copy(headC).lerp(tailC, Math.min(1, f * 1.7));
+      cols[i * 3] = cc.r * fade; cols[i * 3 + 1] = cc.g * fade; cols[i * 3 + 2] = cc.b * fade;
+      scl[i] = Math.pow(1 - f, 1.4) * rand(0.8, 1.2) + 0.08; // tapered, slightly sparkly
+    }
+
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    trailGeo.setAttribute('color',    new THREE.BufferAttribute(cols, 3));
+    trailGeo.setAttribute('aScale',   new THREE.BufferAttribute(scl, 1));
+    const trailMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending, vertexColors: true,
+      uniforms: {
+        uOpacity: { value: 0 },
+        uSize: { value: 110.0 * renderer.getPixelRatio() },
+      },
+      vertexShader: METEOR_VERT,
+      fragmentShader: METEOR_FRAG,
+    });
+    const trail = new THREE.Points(trailGeo, trailMat);
+
+    // bright glowing head
+    const headMat = new THREE.SpriteMaterial({
+      map: meteorGlowTex, color: headC,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false, transparent: true, opacity: 0,
+    });
+    const head = new THREE.Sprite(headMat);
+    const hs = rand(1.3, 2.1);
+    head.scale.set(hs, hs, 1);
+
+    const m = new THREE.Group();
+    m.add(trail);
+    m.add(head);
+    m.position.copy(start);
+    m.userData = {
+      dir, speed: rand(20, 30), life: 0, maxLife: rand(1.7, 2.6),
+      phase: rand(0, Math.PI * 2),
+      trailGeo, trailMat, headMat,
+    };
+    scene.add(m);
+    meteors.push(m);
+  }
+
+  // ============================================================ interaction
+  let targetX = 0, targetY = 0, mouseX = 0, mouseY = 0;
+  window.addEventListener('pointermove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  // click / tap anywhere on the sky to launch a shooting star
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (introActive()) { skipIntro(); return; } // first click skips the intro
+    if (meteors.length >= 12) return; // stay sane under rapid clicking
+    spawnMeteor({
+      x: (e.clientX / window.innerWidth) * 2 - 1,
+      y: -((e.clientY / window.innerHeight) * 2 - 1),
+    });
+  });
+
+  // ============================================================ animate
+  const clock = new THREE.Clock();
+  let nextMeteor = INTRO_END + rand(0.8, 2);
+
+  let rafId = 0;
+  function animate() {
+    rafId = requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    const t = clock.getElapsedTime();
+    const speed = reducedMotion ? 0.15 : 1.0;
+
+    lastT = t;
+    const tI = reducedMotion ? INTRO_END + 1 : t + skipOffset;
+    const coreIgnite = smoother(seg(tI, 0.45, 1.35));
+    const coreBloom = backOut(seg(tI, 0.45, 1.7));
+    const reveal = smoother(seg(tI, 0.8, 3.9));
+    const nebFade = smoother(seg(tI, 1.4, 4.0));
+    const bgFade = smoother(seg(tI, 2.4, 3.9));
+    const glideP = smoother(seg(tI, 0.1, 4.1));
+    const zoom = Math.pow(3.4, 1 - glideP); // log-space dolly: constant perceptual zoom rate
+
+    galaxyMat.uniforms.uTime.value = t * speed;
+    galaxyMat.uniforms.uReveal.value = reveal;
+    galaxy.rotation.y = t * 0.015 * speed + (1 - glideP) * 0.3; // settles out of a slow swirl
+    bgStars.rotation.y = -t * 0.003 * speed;
+    bgStars.material.opacity = 0.9 * bgFade;
+
+    for (const spr of nebulae.children) {
+      spr.material.opacity = spr.userData.baseOpacity * (0.82 + 0.18 * Math.sin(t * 0.25 + spr.userData.phase)) * nebFade;
+      spr.material.rotation += spr.userData.rotSpeed * dt;
+    }
+
+    const pulse = (7.5 + Math.sin(t * 0.5) * 0.25) * (0.22 + 0.78 * coreBloom);
+    coreSprite.scale.set(pulse, pulse, 1);
+    coreSprite.material.opacity = coreIgnite;
+    haloSprite.material.opacity = (0.18 + 0.05 * Math.sin(t * 0.35 + 1.3)) * coreIgnite;
+
+    if (!reducedMotion) {
+      nextMeteor -= dt;
+      if (nextMeteor <= 0 && meteors.length < 4) {
+        spawnMeteor();
+        if (Math.random() < 0.15) spawnMeteor(); // occasional double streak
+        nextMeteor = rand(8, 12); // roughly one every ~10 seconds
+      }
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      const u = m.userData;
+      u.life += dt;
+      m.position.addScaledVector(u.dir, u.speed * dt);
+      const f = u.life / u.maxLife;
+      const env = f < 0.15 ? f / 0.15 : Math.pow(Math.max(0, 1 - (f - 0.15) / 0.85), 1.3);
+      u.trailMat.uniforms.uOpacity.value = env;
+      u.headMat.opacity = env * (0.8 + 0.2 * Math.sin(u.life * 28 + u.phase)); // gentle flicker
+      if (f >= 1) {
+        scene.remove(m);
+        u.trailGeo.dispose();
+        u.trailMat.dispose();
+        u.headMat.dispose();
+        meteors.splice(i, 1);
+      }
+    }
+
+    // camera: keeps the low photographic inclination, drifting very slowly
+    mouseX += (targetX - mouseX) * 0.02;
+    mouseY += (targetY - mouseY) * 0.02;
+    const orbit = t * 0.018 * speed;
+    const camR = (19 + Math.sin(t * 0.05) * 1.5) * zoom;
+    camera.position.x = Math.sin(orbit) * camR + mouseX * 1.8;
+    camera.position.z = Math.cos(orbit) * camR;
+    camera.position.y = (8.5 + Math.sin(t * 0.04) * 1.2) * zoom + mouseY * 1.4;
+    camera.lookAt(0, 0.2, 0);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // pause rendering when the tab is hidden (saves battery)
+  let running = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      running = false;
+      cancelAnimationFrame(rafId);
+    } else if (!running) {
+      running = true;
+      clock.getDelta(); // flush time spent hidden so meteors don't jump
+      animate();
+    }
+  });
+
+  // ============================================================ resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    galaxyMat.uniforms.uSize.value = 30.0 * renderer.getPixelRatio();
+  });
+})();
+</script>
+</body>
+</html>
